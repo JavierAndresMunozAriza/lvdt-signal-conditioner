@@ -1,0 +1,671 @@
+\documentclass[journal,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath}
+\usepackage{newtxmath}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{stfloats}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.},group-digits=false,per-mode=symbol,separate-uncertainty=true}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks,pdftitle={Acondicionador de senal para un LVDT fabricado},pdfauthor={J. A. Munoz Ariza, S. Morales Melchor}]{hyperref}
+\graphicspath{{figuras/}}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\renewcommand{\floatpagefraction}{0.8}
+
+% Numbers computed from the CSV files and the LTspice results (figuras_informe.py).
+\input{datos.tex}
+% Reserved space for a photo that has not been added yet.
+\newcommand{\figpend}[2]{\fbox{\parbox[c][#2][c]{0.94\linewidth}{\centering\footnotesize\itshape #1}}}
+\raggedbottom
+
+\begin{document}
+
+\title{Acondicionador de señal sensible a la fase\\ para un LVDT fabricado: diseño, simulación\\ y verificación experimental}
+
+\author{Javier~Andrés~Muñoz~Ariza y Samantha~Morales~Melchor%
+\thanks{Proyecto final, Circuitos Electrónicos, diciembre de 2026.}}
+
+\markboth{Circuitos Electrónicos, proyecto final}{Muñoz Ariza y Morales Melchor: acondicionador de señal para un LVDT}
+
+\maketitle
+
+\begin{abstract}
+Se diseñó, simuló y construyó un acondicionador de señal para el transformador diferencial de
+variación lineal (LVDT) fabricado en los casos de estudio anteriores. El circuito convierte la salida
+alterna del sensor en una tensión continua con signo, de $\pm\SI{2.5}{V}$ para $\pm\SI{10}{mm}$.
+Sigue la topología de Rerkratn \emph{et al.}: amplificador diferencial, detector de fase con
+comparadores y compuerta XOR, rectificador de precisión con filtro y amplificador de ganancia
+$\pm1$ conmutado. Se adaptó a las tensiones medidas en el sensor y se introdujeron tres mejoras
+justificadas por simulación: un MOSFET 2N7000 en lugar del transistor bipolar, un filtro RC con
+buffer en la decisión de signo y una histéresis pequeña en los comparadores. Usa dos TL084, un
+4070B y una fuente de $\pm\SI{6}{V}$. Con el sensor excitado a \SI{10}{kHz}, la simulación en LTspice
+predice \SimVoPos{} y \SimVoNeg{}~V en $x=+10$ y $-\SI{10}{mm}$, con un trimmer de ganancia de
+\SI{80.5}{k\ohm}. En el laboratorio, el trimmer quedó en \SI{\LabRVone}{k\ohm}, la salida alcanzó
+de 2.6 a \SI{2.7}{V} en $\approx+\SI{10.5}{mm}$ y de $-2.3$ a $-\SI{2.5}{V}$ en
+$\approx-\SI{10.5}{mm}$, cambió de signo en $\approx-\SI{1.5}{mm}$ y su pendiente fue de 0.2 a
+\SI{0.3}{V/mm}. Los extremos y la pendiente coinciden con la simulación, y el cruce por cero
+coincide con el nulo medido en el caso de estudio~3.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LVDT, acondicionamiento de señal, detección sensible a la fase, rectificador de precisión,
+LTspice.
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introducción}
+\IEEEPARstart{E}{l} LVDT convierte el desplazamiento de un núcleo ferromagnético en una tensión
+alterna. La amplitud de esa tensión es proporcional a la distancia del núcleo al nulo, y su fase
+respecto a la excitación cambia $180^\circ$ al cruzar el nulo~\cite{doebelin}. Un voltímetro de
+alterna solo ve la amplitud. Por eso no distingue $+x$ de $-x$, y la salida del sensor no se puede
+usar directamente en un sistema de medida. Para obtener una tensión continua con signo hace falta
+un demodulador sensible a la fase, como el que integran los acondicionadores comerciales del tipo
+AD598~\cite{ad598}.
+
+En el segundo caso de estudio se diseñó el sensor y se predijeron sus parámetros con el modelo de
+Doebelin~\cite{caso2}. En el tercero se fabricó y se midieron su resistencia, su inductancia y su
+respuesta al desplazamiento~\cite{caso3}. Este proyecto completa el sistema de medida con un
+acondicionador construido con componentes discretos de bajo costo. Se basa en el detector de
+posición de Rerkratn \emph{et al.}~\cite{rerkratn}, que obtiene la referencia de fase de los propios
+secundarios y no necesita una conexión al primario.
+
+El documento describe el sensor y los datos medidos que fijan el diseño
+(Sección~\ref{sec:lvdt}), el circuito y sus ecuaciones (Sección~\ref{sec:diseno}), las
+simulaciones (Sección~\ref{sec:sim}), el montaje y el procedimiento de pruebas
+(Sección~\ref{sec:montaje}), y los resultados del laboratorio y su comparación con la simulación
+(Secciones~\ref{sec:res} y~\ref{sec:disc}).
+
+%=====================================================================
+\section{El LVDT fabricado}
+\label{sec:lvdt}
+\subsection{Construcción}
+El sensor está devanado sobre el tramo cilíndrico de una jeringa de \SI{10}{mL} de \SI{15}{mm} de
+diámetro, con alambre esmaltado AWG~27 (Fig.~\ref{fig:sensor}). Tiene tres bobinas de
+\SI{20.5}{mm} separadas \SI{2}{mm}: un primario central de 147 vueltas (3 capas de 49) y dos
+secundarios de 196 vueltas (4 capas de 49) en los extremos. Los secundarios están unidos por sus
+inicios en el terminal común C, y sus finales son los terminales A (S1) y B (S2). El núcleo es un
+haz de alambres de hierro recocido de \SI{35}{mm}, fijado a un vástago no
+metálico~\cite{caso3}.
+
+\begin{figure}[!t]
+\centering
+\subfloat[Sensor con las tres bobinas.]{\includegraphics[width=0.48\columnwidth]{foto_04_sensor_bobinado_color.jpg}}\hfil
+\subfloat[Terminales y unión de los secundarios.]{\includegraphics[width=0.48\columnwidth]{foto_05_sensor_terminales_color.jpg}}\\[2pt]
+\subfloat[Terminales del sensor; los puntos marcan el inicio de cada devanado.]{\includegraphics[width=0.78\columnwidth]{esq_terminales.pdf}}
+\caption{LVDT fabricado en el caso de estudio~3~\cite{caso3}.}
+\label{fig:sensor}
+\end{figure}
+
+\subsection{Parámetros medidos}
+La Tabla~\ref{tab:lvdt} resume las mediciones del caso de estudio~3 que intervienen en el diseño.
+La resistencia del secundario~2 es un \SI{8.1}{\percent} menor que la del secundario~1. La
+medición independiente de la pareja en serie ($R_{AB}$) confirma esa diferencia dentro de un
+\SI{0.4}{\percent}, de modo que S2 tiene menos alambre que S1. Esa asimetría corre el nulo y hace
+que la salida de un lado sea menor que la del otro~\cite{caso3}.
+
+\begin{table}[!t]
+\caption{Parámetros del LVDT medidos en el caso de estudio 3}
+\label{tab:lvdt}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Magnitud & Predicho & Medido \\ \midrule
+$R_p$ [\si{\ohm}] (4 hilos, \SI{21}{\celsius}) & 1.26 & 1.245 \\
+$R_{s1}$ / $R_{s2}$ [\si{\ohm}] & 1.73 / 1.73 & 1.711 / 1.572 \\
+$R_{AB}$ [\si{\ohm}] & 3.46 & 3.270 \\
+$L_p$ sin núcleo a \SI{5}{kHz} [mH] & 0.190 & 0.167 \\
+$V_p$ sin / con núcleo centrado [V pp] & --- & 0.72 / 1.25 \\
+$e_o$ en $+\SI{8}{mm}$, \SI{5}{kHz} [mV pp] & --- & 180--208 \\
+$e_o$ en $+\SI{8}{mm}$, \SI{10}{kHz} [mV pp] & --- & 260--280 \\
+Nulo (montaje A, \SI{10}{kHz}) & \SI{0}{mm} & $\approx-\SI{1.5}{mm}$, \SI{50}{mV} pp \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Elección de la excitación}
+El generador del laboratorio (\SI{50}{\ohm} de salida) se fijó en \SI{2}{V} rms
+(\SI{5.66}{V} pp sin carga). La impedancia del primario es baja, así que la tensión en sus
+terminales cae a 0.72--\SI{1.25}{V} pp. La tensión inducida en los secundarios crece con la frecuencia: al pasar de \SI{5}{kHz} a
+\SI{10}{kHz}, la salida en $+\SI{8}{mm}$ subió de 180--208 a 260--\SI{280}{mV} pp. Por eso el acondicionador se diseñó para \SI{10}{kHz}.
+
+\subsection{Barrido de posición a \SI{10}{kHz}}
+La Fig.~\ref{fig:secund} muestra las tensiones de cada secundario respecto a C, medidas el
+27/11/2026 de $+10$ a $-\SI{10}{mm}$ (montaje B). $V_{AC}$ y $V_{BC}$ estuvieron siempre en fase:
+lo que cambia con $x$ es cuál de las dos es mayor. Su diferencia, que es la salida del LVDT, pasa
+de \SensDiffPos{}~mV pp en $+\SI{10}{mm}$ a \SensDiffNeg{}~mV pp en $-\SI{10}{mm}$. La pendiente
+ajustada por mínimos cuadrados es de \SI{\SensSlope}{mV} pp/mm, y el cruce por cero interpolado
+queda en \SensNullB{}~mm. El lado negativo da un \SensAsym{}\,\% menos que el positivo. La suma
+$V_{AC}+V_{BC}$ varía poco (de \SensSumMin{} a \SensSumMax{}~mV pp) y sirve como referencia de fase.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_sensor_secundarios.pdf}
+\caption{Tensiones de los secundarios respecto al terminal común C contra la posición del núcleo
+(\SI{10}{kHz}, \SI{5.66}{V} pp, montaje B del caso~3). Estos datos alimentan la simulación del
+acondicionador.}
+\label{fig:secund}
+\end{figure}
+
+%=====================================================================
+\section{Diseño del acondicionador}
+\label{sec:diseno}
+\subsection{Topología}
+La Fig.~\ref{fig:bloques} muestra la cadena de señal. El amplificador diferencial entrega
+$v_d\propto(V_{AC}-V_{BC})$, cuya amplitud crece con $|x|$ y cuya fase se invierte al cruzar el
+nulo. El sumador entrega $v_s=-(V_{AC}+V_{BC})$, de amplitud casi constante y fase fija. Los
+comparadores convierten $v_d$ y $v_s$ en ondas cuadradas, y la XOR compara sus fases: la
+señal resultante, SIGNO, indica de qué lado del nulo está el núcleo. Por otro camino, el rectificador
+de precisión entrega la magnitud $v_r$, proporcional al promedio de $|v_d|$. La etapa de ganancia
+$\pm1$ le aplica el signo y entrega $V_o$.
+
+El artículo de referencia no incluye figuras en la copia disponible. Por eso el diseño parte de su
+descripción: los bloques, los componentes (LF353, CD4070, 1N4148, C9013), los valores
+($R=\SI{10}{k\ohm}$, \SI{0.1}{\micro F}) y la alimentación de $\pm\SI{6}{V}$~\cite{rerkratn}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_bloques.pdf}
+\caption{Diagrama de bloques del acondicionador. $v_r$ es la magnitud (siempre positiva) y SIGNO
+decide si la etapa de salida tiene ganancia $+1$ o $-1$.}
+\label{fig:bloques}
+\end{figure*}
+
+\subsection{Etapa de entrada}
+U1A es un amplificador diferencial con $R_2/R_1=R_4/R_3=39/10$ (Fig.~\ref{fig:esq_ent}):
+\begin{equation}
+v_d=\frac{R_2}{R_1}\,(V_{AC}-V_{BC})=3.9\,(V_{AC}-V_{BC}).
+\label{eq:vd}
+\end{equation}
+Con $G_1=3.9$, $v_d$ queda en $\approx\SI{1.2}{V}$ pp en $\pm\SI{10}{mm}$. Esa amplitud basta
+para los comparadores. Con un núcleo 2.7 veces mejor, el máximo que admite el rango del trimmer,
+$v_d$ llegaría a $3.9\times2.7\times\SI{316}{mV}\approx\SI{3.3}{V}$ pp, sin saturar con
+$\pm\SI{6}{V}$. U1B es un sumador
+inversor de ganancia unitaria: $v_s=-(V_{AC}+V_{BC})$. Las resistencias de entrada de
+\SI{10}{k\ohm} cargan a cada secundario, cuya impedancia es de unos \SI{30}{\ohm} a
+\SI{10}{kHz}, en menos de un \SI{0.3}{\percent}.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.86\columnwidth]{armado_1_entrada.png}
+\caption{Etapa de entrada: amplificador diferencial U1A ($v_d$) y sumador inversor U1B ($v_s$),
+con los números de pin del TL084. C es la tierra del circuito.}
+\label{fig:esq_ent}
+\end{figure}
+
+\subsection{Detector de fase}
+U1C y U1D comparan $v_d$ y $v_s$ con cero (Fig.~\ref{fig:esq_fase}). U1C es no inversor ($v_d$
+entra por la entrada $+$) y U1D es inversor ($v_s$ entra por la entrada $-$). Por eso $c_2$ está
+en fase con $-v_s=V_{AC}+V_{BC}$. Las resistencias de \SI{10}{M\ohm} dan una histéresis de
+$\pm V_{sat}R_{10}/R_{11}$ en U1C y $\pm V_{sat}R_{12}/(R_{12}+R_{13})$ en U1D, ambas de
+$\approx\pm\SI{5}{mV}$, suficiente para que el ruido no haga rebotar la salida. Las ondas cuadradas $c_1$ y $c_2$ entran a la XOR
+U3A, que se alimenta de $\pm\SI{6}{V}$: con $c_1$ y $c_2$ en fase su salida queda en
+$-\SI{6}{V}$, y en contrafase, en $+\SI{6}{V}$. Para $x>0$, $v_d$ está en fase con
+$V_{AC}+V_{BC}$ (en contrafase con $v_s$), $c_1$ y $c_2$ quedan en fase, SIGNO $=-\SI{6}{V}$, M1
+queda apagado y $V_o>0$.
+
+En cada cruce por cero, los comparadores no cambian exactamente a la vez, y la XOR produce pulsos
+cortos. El filtro $R_{X1}C_{X1}$ ($\tau=\SI{1}{ms}$) los elimina. U3B, la otra compuerta del 4070
+con una entrada a $-\SI{6}{V}$, funciona como buffer con umbral en \SI{0}{V} y entrega a la
+compuerta de M1 un nivel limpio de $\pm\SI{6}{V}$ a través de $R_G=\SI{1}{k\ohm}$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.86\textwidth]{armado_2_fase.png}
+\caption{Detector de fase: comparadores con histéresis (U1C, U1D), XOR (U3A), filtro
+$R_{X1}C_{X1}$ y buffer (U3B). La salida SIGNO maneja la compuerta de M1.}
+\label{fig:esq_fase}
+\end{figure*}
+
+\subsection{Rectificador de precisión y filtro}
+U2A y U2B forman un rectificador de onda completa con filtro promediador (Fig.~\ref{fig:esq_rect}).
+U2A con D4 y D5 es un rectificador inversor de media onda: $V_A=-v_d$ cuando $v_d>0$, y
+$V_A=0$ cuando $v_d<0$. U2B suma $v_d$ (por
+$R_{17}=\SI{20}{k\ohm}$) y $V_A$ (por $R_{18}=\SI{10}{k\ohm}$, con peso doble) y filtra con
+$C_F$:
+\begin{equation}
+v_r=\frac{R_F+R_{V1}}{R_{17}}\,\overline{|v_d|}=G_R\,\overline{|v_d|},
+\label{eq:vr}
+\end{equation}
+donde la barra indica el valor medio. Para una senoide, $\overline{|v_d|}=(2/\pi)V_{d,\text{pico}}$,
+que es proporcional al valor rms; este es el convertidor RMS a DC del artículo. La constante de
+tiempo del filtro es $\tau=(R_F+R_{V1})C_F\approx\SI{12.7}{ms}$.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.78\textwidth]{armado_3_rectificador.png}
+\caption{Rectificador de precisión de onda completa (U2A, D4, D5) y sumador con filtro (U2B, $C_F$).
+La ganancia se calibra con el trimmer $R_{V1}$, en serie con $R_F$.}
+\label{fig:esq_rect}
+\end{figure*}
+
+\subsection{Etapa de salida con ganancia $\pm1$}
+U2C con $R_{19}$, $R_{20}$, $R_{21}$ y M1 forma el amplificador de ganancia conmutada
+(Fig.~\ref{fig:esq_sal}). Con M1 apagado, la entrada no inversora recibe $v_r$ y $V_o=+v_r$. Con
+M1 encendido, la entrada no inversora queda a tierra y la etapa es un inversor de ganancia
+$-R_{21}/R_{20}=-1$. Para que los dos lados sean simétricos, $R_{20}$ y $R_{21}$ se eligieron entre
+las resistencias compradas como la pareja de valores más parecidos.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.82\columnwidth]{armado_4_salida.png}
+\caption{Etapa de salida: amplificador de ganancia $+1$ (M1 apagado) o $-1$ (M1 encendido).}
+\label{fig:esq_sal}
+\end{figure}
+
+\subsection{Cálculo de la ganancia}
+Combinando \eqref{eq:vd} y \eqref{eq:vr},
+\begin{equation}
+|V_o|=G_1\,G_R\,\frac{2}{\pi}\,V_{dif,\text{pico}},\qquad V_{dif}=V_{AC}-V_{BC}.
+\label{eq:vo}
+\end{equation}
+En $+\SI{10}{mm}$, $V_{dif}=\SensDiffPos/2=\SI{158}{mV}$ pico (Fig.~\ref{fig:secund}). Para
+$V_o=\SI{2.5}{V}$, \eqref{eq:vo} pide $G_R=6.37$, es decir, $R_F+R_{V1}=\SI{127.5}{k\ohm}$ y
+$R_{V1}\approx\SI{80.5}{k\ohm}$. Con $R_F=\SI{47}{k\ohm}$ y un trimmer de \SI{200}{k\ohm},
+$G_R$ va de 2.35 a 12.35, de modo que el mismo circuito se calibra para un sensor de 0.52 a 2.7
+veces la sensibilidad actual sin cambiar piezas. La Tabla~\ref{tab:diseno} resume los valores.
+
+\begin{table}[!t]
+\caption{Valores de diseño del acondicionador}
+\label{tab:diseno}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parámetro & Expresión & Valor \\ \midrule
+Ganancia de entrada & $G_1=R_2/R_1=R_4/R_3$ & 3.9 \\
+Ganancia del rectificador & $G_R=(R_F+R_{V1})/R_{17}$ & 2.35--12.35 \\
+Ajuste para el sensor & $G_R$ para \SI{2.5}{V} en \SI{10}{mm} & 6.37 \\
+Trimmer calculado & $R_{V1}=G_RR_{17}-R_F$ & $\approx\SI{80.5}{k\ohm}$ \\
+Filtro de magnitud & $\tau=(R_F+R_{V1})C_F$ & \SI{12.7}{ms} \\
+Filtro del signo & $\tau=R_{X1}C_{X1}$ & \SI{1}{ms} \\
+Histéresis & $\pm V_{sat}R_{10}/R_{11}$ & $\approx\pm\SI{5}{mV}$ \\
+Alimentación & fuente doble & $\pm\SI{6}{V}$ \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cambios respecto al artículo}
+Tres cambios se adoptaron porque la simulación mostró que la versión literal del artículo fallaba
+con los datos de este sensor:
+\begin{enumerate}
+\item \emph{MOSFET 2N7000 en lugar del bipolar C9013.} La tensión de saturación del bipolar se
+sumaba a la salida negativa y causaba un error de 4 a \SI{7}{\percent}; con el MOSFET, el error
+es menor que \SI{0.7}{\percent}.
+\item \emph{Filtro RC a la salida de la XOR y buffer con umbral en \SI{0}{V}.} Con el filtro en la
+base del transistor, los pulsos de la XOR lo apagaban por un instante y aparecía un rizado de
+\SI{1.7}{V} en el lado negativo. Con el filtro antes del buffer, el rizado baja a menos de
+\SI{7}{mV}.
+\item \emph{Histéresis pequeña (\SI{10}{M\ohm}) y decisión de signo en \SI{0}{V}.} Con
+\SI{2.2}{M\ohm} y sin U3B, el signo fallaba a \SI{1}{mm} del nulo. Con las dos mejoras, acierta
+hasta \SI{0.5}{mm} del nulo, con un residuo en cuadratura de \SI{20}{mV}.
+\end{enumerate}
+
+\subsection{Alimentación y distribución en los integrados}
+La Fig.~\ref{fig:esq_alim} muestra la alimentación. Cada integrado tiene un condensador cerámico de
+\SI{100}{nF} por rama, y cada protoboard un electrolítico de \SI{10}{\micro F} por rama. La
+tierra del circuito, el terminal C del sensor y el común de la fuente son el mismo nodo. La
+Tabla~\ref{tab:pines} asigna las secciones de cada integrado, según las hojas de
+datos~\cite{tl084,cd4070,2n7000}.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.72\textwidth]{armado_5_alimentacion.png}
+\caption{Alimentación y desacople. CE1 y CE2 están en la protoboard~1; CE3 y CE4, en la 2.}
+\label{fig:esq_alim}
+\end{figure*}
+
+\begin{table}[!t]
+\caption{Distribución de funciones en los integrados}
+\label{tab:pines}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Integrado & Sección: función & Pines \\ \midrule
+\multirow{4}{*}{U1 TL084} & A: diferencial ($v_d$) & 1, 2, 3 \\
+ & B: sumador ($v_s$) & 5, 6, 7 \\
+ & C: comparador de $v_d$ ($c_1$) & 8, 9, 10 \\
+ & D: comparador de $v_s$ ($c_2$) & 12, 13, 14 \\ \midrule
+\multirow{4}{*}{U2 TL084} & A: rectificador de media onda & 1, 2, 3 \\
+ & B: sumador y filtro ($v_r$) & 5, 6, 7 \\
+ & C: ganancia $\pm1$ ($V_o$) & 8, 9, 10 \\
+ & D: sin usar & 12 a tierra, 13--14 \\ \midrule
+\multirow{2}{*}{U3 4070B} & A: XOR de fase & 1, 2, 3 \\
+ & B: buffer de signo & 4, 5, 6 ($-\SI{6}{V}$) \\ \midrule
+M1 2N7000 & interruptor de la etapa $\pm1$ & S a tierra, G, D \\ \bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Simulación}
+\label{sec:sim}
+\subsection{Herramientas}
+La simulación tiene dos partes. El modelo del sensor (caso de estudio~2) está escrito en Python:
+cálculo del bobinado, red de Doebelin, respuesta en frecuencia y validación de los experimentos
+por Monte Carlo~\cite{caso2}. El acondicionador se simuló en LTspice~\cite{ltspice}. Un script de
+Python lee el barrido medido del sensor (Fig.~\ref{fig:secund}), genera la netlist, ejecuta
+LTspice en modo por lotes y procesa los resultados, así que ningún valor se copia a mano.
+
+En la netlist, los integrados se modelan así:
+\begin{itemize}
+\item el TL084, con el modelo ADTL084 de Analog Devices;
+\item los diodos, con un modelo del 1N4148;
+\item M1, con un modelo VDMOS del 2N7000;
+\item las dos compuertas del 4070, como fuentes de comportamiento con salida de $\pm\SI{6}{V}$ y
+\SI{200}{\ohm} de salida.
+\end{itemize}
+Cada secundario se representa con una fuente senoidal de \SI{10}{kHz}, cuya amplitud es la medida
+en cada posición, en serie con su resistencia y su inductancia. A $V_{AC}$ se le suma un residuo en
+cuadratura de \SI{5}{mV} pico, que representa la imperfección del nulo. La simulación es
+transitoria, con paso máximo de \SI{0.5}{\micro s}. $V_o$ se promedia entre 190 y \SI{200}{ms},
+cuando el filtro ya se estabilizó.
+
+\subsection{Salida contra posición}
+Se simularon tres sensores, cada uno con su ajuste del trimmer: el medido
+($R_F+R_{V1}=\SI{\SimRfA}{k\ohm}$), uno dos veces mejor (\SI{\SimRfB}{k\ohm}) y uno de 0.6 veces
+(\SI{\SimRfC}{k\ohm}). La Tabla~\ref{tab:sim} y la Fig.~\ref{fig:vo} muestran el resultado. Las
+tres curvas se superponen, lo que confirma que basta recalibrar el trimmer si cambia el núcleo. La
+mayor diferencia entre la salida simulada y la ideal es de \SI{\SimMaxDev}{mV} (menos de
+\SI{0.5}{\percent} de \SI{2.5}{V}). Las irregularidades de la curva, por ejemplo entre $-2$ y
+$+\SI{4}{mm}$, vienen de los datos medidos del sensor y no del circuito. El lado negativo llega a
+\SimVoNeg{}~V y no a $-\SI{2.5}{V}$, porque el sensor entrega un \SensAsym{}\,\% menos de ese lado.
+
+\begin{table*}[!t]
+\caption{Salida simulada del acondicionador con el sensor medido ($R_F+R_{V1}=\SI{\SimRfA}{k\ohm}$)}
+\label{tab:sim}
+\centering\footnotesize
+\begin{tabular}{@{}l*{11}{c}@{}}
+\toprule
+$x$ [mm] & \SimTabX \\ \midrule
+$V_o$ [V] & \SimTabVo \\
+Rizado [mV pp] & \SimTabRip \\ \bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_vo_vs_x.pdf}
+\caption{Salida $V_o$ contra la posición: simulación en LTspice para tres sensores (cada uno con su
+calibración), salida ideal y valores medidos en el laboratorio (rombos; las barras indican el rango
+leído).}
+\label{fig:vo}
+\end{figure}
+
+\subsection{Formas de onda}
+La Fig.~\ref{fig:ondas} muestra las señales internas en $\pm\SI{10}{mm}$. En $+\SI{10}{mm}$,
+$v_d$ (\WaveVdPos{}~V pp) y $v_s$ (\WaveVsPos{}~V pp) están en contrafase, $c_1$ y $c_2$ en fase,
+la XOR en $-\SI{6}{V}$ salvo pulsos cortos en los cruces, y SIGNO en \WaveSignPos{}~V. En
+$-\SI{10}{mm}$ todo se invierte y SIGNO queda en \WaveSignNeg{}~V. En los dos casos, $V_A$ es la
+media onda positiva de $v_d$ invertida, y $v_r$ es continua y positiva: la magnitud no depende del lado.
+Estas formas de onda sirvieron de referencia para las pruebas por etapas del montaje.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_formas_onda.pdf}
+\caption{Señales internas simuladas en $x=+\SI{10}{mm}$ (izquierda) y $x=-\SI{10}{mm}$ (derecha):
+entrada ($v_d$, $v_s$), comparadores ($c_1$, $c_2$), XOR y SIGNO, y rectificador ($V_A$, $v_r$).}
+\label{fig:ondas}
+\end{figure*}
+
+\subsection{Respuesta en el tiempo}
+La Fig.~\ref{fig:arranque} muestra $V_o$ desde el encendido. La salida llega al \SI{1}{\percent}
+de su valor final (\FinalPos{} y \FinalNeg{}~V) en \SettlePos{}~ms, unas $4.6\tau$ del filtro de
+magnitud. En el primer milisegundo, antes de que el filtro de signo se cargue, aparece un pico
+breve. El rizado en régimen permanente es de \SI{\SimRipple}{mV} pp como máximo
+(Tabla~\ref{tab:sim}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_arranque.pdf}
+\caption{Respuesta de $V_o$ desde el encendido en $\pm\SI{10}{mm}$ (LTspice).}
+\label{fig:arranque}
+\end{figure}
+
+\subsection{Comportamiento cerca del nulo}
+Todo LVDT real deja en el nulo un residuo desfasado $90^\circ$. El detector mide amplitud, así que no
+puede bajar de ese residuo: cerca del nulo la salida tiene un piso. Se simuló un barrido fino con un
+modelo lineal del sensor y residuos de 5 y \SI{20}{mV} pico (Fig.~\ref{fig:nulo}). El piso en
+$x=0$ es de \NullFloorA{} y \NullFloorB{}~V, respectivamente. En los dos casos el signo falla en
+$-\SI{0.25}{mm}$ y acierta desde $-\SI{0.5}{mm}$.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_nulo.pdf}
+\caption{Salida simulada cerca del nulo con dos residuos en cuadratura.}
+\label{fig:nulo}
+\end{figure}
+
+\subsection{Simulación de las pruebas de montaje}
+Antes de montar se simularon las pruebas de banco y las fallas de montaje más probables
+(Tabla~\ref{tab:fallas}). El circuito se prueba primero sin el sensor: el generador ajustado a
+\SI{0.32}{V} pp en una de las entradas, con la otra a tierra, debe dar $V_o=\pm\SI{2.50}{V}$.
+Cada falla deja una firma distinta, y con estas firmas se escribió la guía de diagnóstico del
+montaje.
+
+\begin{table}[!t]
+\caption{Pruebas de banco y fallas simuladas (LTspice)}
+\label{tab:fallas}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Caso & SIGNO [V] & $v_r$ [V] & $V_o$ [V] \\ \midrule
+Sensor, $+\SI{10}{mm}$ & $-6.00$ & 2.47 & 2.47 \\
+Sensor, $-\SI{10}{mm}$ & $+6.00$ & 2.28 & $-2.28$ \\
+Sin sensor, generador en A & $-6.00$ & 2.50 & 2.50 \\
+Sin sensor, generador en B & $+6.00$ & 2.50 & $-2.50$ \\
+M1 invertido, $+\SI{10}{mm}$ & $-6.00$ & 2.47 & $-1.32$ \\
+M1 ausente, $-\SI{10}{mm}$ & $+6.00$ & 2.28 & 2.28 \\
+$R_{11}=\SI{10}{k\ohm}$ (no \SI{10}{M\ohm}) & $-0.10$ & 2.47 & 0.00 \\
+D4 y D5 invertidos & $-6.00$ & $-2.47$ & 1.32 \\
+$R_{18}$ desconectada & $-6.00$ & 0.00 & 0.00 \\
+$R_{16}$ desconectada & $-6.00$ & 5.67 & 4.79 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+En esta tabla las fuentes tienen \SI{50}{\ohm} de salida, por eso $V_o$ en $\pm\SI{10}{mm}$
+(2.47 y $-\SI{2.28}{V}$) difiere un poco de la Tabla~\ref{tab:sim}.
+
+%=====================================================================
+\section{Montaje y procedimiento de pruebas}
+\label{sec:montaje}
+El primer montaje se hizo en una sola protoboard. Con $\pm\SI{6}{V}$ presentes en los pines de
+alimentación de los tres integrados, $v_r$ y $V_o$ quedaron prácticamente en cero, y la causa no se
+identificó. El circuito se volvió a armar en dos protoboards: la protoboard~1 contiene la entrada y
+el detector de fase (U1 y U3), y la protoboard~2 el rectificador y la salida (U2 y M1). Las une un
+cable para cada riel ($+\SI{6}{V}$, tierra, $-\SI{6}{V}$), uno para $v_d$ y otro para SIGNO. Cada
+nodo de prueba tiene un punto de medida fijo.
+
+La guía de montaje divide el armado en etapas, con una prueba al final de cada una:
+\begin{enumerate}
+\item continuidad de los rieles de tierra y aislamiento entre los rieles, antes de energizar;
+\item encendido con límite de corriente de \SI{50}{mA} y verificación de $\pm\SI{6}{V}$ en cada
+integrado;
+\item entrada sin sensor: $v_d$ y $v_s$ con el generador en A o en B;
+\item comparadores: $c_1$ y $c_2$ en fase o en contrafase, según la entrada usada;
+\item XOR y buffer: SIGNO de $-\SI{6}{V}$ o $+\SI{6}{V}$;
+\item rectificador, alimentado con el generador directamente en $v_d$: $V_A$ y $v_r$;
+\item salida: $V_o$ con SIGNO forzado a cada riel;
+\item unión de las dos protoboards, prueba sin sensor y, por último, con el sensor.
+\end{enumerate}
+Este procedimiento separa una falla de cableado de una falla de componente y localiza la etapa
+defectuosa. El montaje en dos protoboards funcionó.
+
+\subsection{Calibración}
+La calibración sigue la guía de montaje: con el generador en \SI{10}{kHz} y \SI{5.66}{V} pp
+sin carga, se ubica el núcleo en $+\SI{10}{mm}$ y se ajusta $R_{V1}$ hasta que $V_o$ dé $\approx\SI{2.5}{V}$. Después se recorre el núcleo de un
+extremo al otro y se registran $V_o$, $v_r$, el cruce por cero y la pendiente.
+
+\begin{figure}[!t]
+\centering
+\subfloat[En el laboratorio: sensor conectado, multímetros y sondas.]{\includegraphics[width=0.98\columnwidth]{foto_montaje_lab_color.jpg}}\\[2pt]
+\subfloat[Vista superior: protoboard~1 (U1 y U3, izquierda) y protoboard~2 (U2 y M1, derecha).]{\includegraphics[width=0.62\columnwidth]{foto_montaje_superior_color.jpg}}
+\caption{Montaje final del acondicionador en dos protoboards.}
+\label{fig:montaje}
+\end{figure}
+
+%=====================================================================
+\section{Resultados experimentales}
+\label{sec:res}
+Las mediciones se hicieron con el mismo sensor, el mismo núcleo y la misma excitación del barrido
+de la Fig.~\ref{fig:secund}. La Tabla~\ref{tab:res} las compara con la simulación. Durante la
+práctica no se registró una tabla punto a punto: se anotaron los valores característicos de la
+curva y sus rangos de lectura.
+
+\begin{table}[!t]
+\caption{Acondicionador: medido en el laboratorio contra simulado}
+\label{tab:res}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Magnitud & Simulado & Medido \\ \midrule
+$R_{V1}$ calibrado [\si{k\ohm}] & 80.5 & \LabRVone \\
+$G_R=(R_F+R_{V1})/R_{17}$ & \SimGR & \LabGR \\
+$V_o$ positiva [V] & \SimVoPos{} ($+10$ mm) & \begin{tabular}[c]{@{}c@{}}2.6--2.7\\($\approx+10.5$ mm)\end{tabular} \\
+$V_o$ negativa [V] & \SimVoNeg{} ($-10$ mm) & \begin{tabular}[c]{@{}c@{}}$-2.3$ a $-2.5$\\($\approx-10.5$ mm)\end{tabular} \\
+Cruce por cero de $V_o$ [mm] & \SimZero{} (montaje B) & $\approx-1.5$ \\
+Pendiente [V/mm] & \SimSlope{} (media, $\pm\SI{10}{mm}$) & 0.2--0.3 \\
+$v_r$ & solo magnitud ($>0$) & solo magnitud \\
+$V_o$ & magnitud y signo & magnitud y signo \\ \bottomrule
+\end{tabular}
+\end{table}
+
+Los resultados principales son:
+\begin{itemize}
+\item \emph{Ganancia.} El trimmer quedó en \SI{\LabRVone}{k\ohm}, es decir,
+$R_F+R_{V1}=\SI{\LabRfTotal}{k\ohm}$. Este valor difiere un \LabRfDiff{}\,\% del calculado con
+\eqref{eq:vo} a partir del barrido del sensor. Que el ajuste necesario coincida con el calculado
+indica que la ganancia real de la cadena coincide con la de diseño.
+\item \emph{Extremo positivo.} $V_o$ llegó a 2.6~V (en ocasiones a \SI{2.7}{V}) cerca de
+$+\SI{10.5}{mm}$. La simulación da \SimVoPos{}~V en $+\SI{10}{mm}$, con una pendiente local de
+\SimSlopeEnd{}~V/mm; extrapolada medio milímetro, da $\approx\SimVoTenHalf$~V, dentro del rango
+medido.
+\item \emph{Extremo negativo.} $V_o$ llegó a $-2.3$ a $-\SI{2.5}{V}$ cerca de $-\SI{10.5}{mm}$.
+La simulación da \SimVoNeg{}~V en $-\SI{10}{mm}$. Que la magnitud sea menor que en el lado
+positivo es la asimetría del sensor (Sección~\ref{sec:disc}).
+\item \emph{Signo.} $V_o$ cambió de signo al pasar el núcleo por el nulo, mientras $v_r$ entregó
+solo la magnitud. Esto confirma que el detector de fase y la etapa $\pm1$ funcionan.
+\item \emph{Pendiente.} Al acercar el núcleo al centro, $V_o$ bajó de 0.2 a \SI{0.3}{V} por
+milímetro. La pendiente media simulada entre $-10$ y $+\SI{10}{mm}$ es de \SimSlope{}~V/mm, y la ideal
+para la escala de diseño es $\SI{2.5}{V}/\SI{10}{mm}=\SI{0.25}{V/mm}$.
+\end{itemize}
+
+%=====================================================================
+\section{Discusión}
+\label{sec:disc}
+\subsection{Asimetría y posición del nulo}
+El acondicionador no crea la asimetría entre los dos lados; la transmite. El secundario~2 tiene un
+\SI{8}{\percent} menos de alambre que el secundario~1, y el sensor entrega un \SensAsym{}\,\% menos
+en $-\SI{10}{mm}$ que en $+\SI{10}{mm}$ (Fig.~\ref{fig:secund}). La simulación con esos datos da una
+razón de $2.30/2.49=0.92$ entre los dos lados; la medida, con lecturas de 2.6--\SI{2.7}{V} y de
+$-2.3$ a $-\SI{2.5}{V}$, queda entre 0.85 y 0.96. El caso de estudio~3 estimó que, si la
+asimetría se debe a vueltas faltantes, el nulo se correría $\approx\SI{1.2}{mm}$~\cite{caso3}. El cruce
+por cero medido ($\approx-\SI{1.5}{mm}$) coincide con el nulo del barrido del montaje~A
+($\approx-\SI{1.5}{mm}$). La simulación, alimentada con los datos del montaje~B, lo ubica en
+\SimZero{}~mm. La diferencia entre los dos barridos muestra la incertidumbre de posicionar el
+núcleo a mano, más que una diferencia del circuito.
+
+En una aplicación, el cero se definiría en el nulo real (la posición donde $v_r$ es mínima), y no
+en la marca de la jeringa. Así la escala quedaría centrada y la diferencia entre los dos extremos
+se repartiría entre ambos lados.
+
+\subsection{Limitaciones}
+\begin{itemize}
+\item \emph{Resolución cerca del nulo.} El residuo en cuadratura no se midió con precisión: se
+leyó a \SI{100}{mV/div}. Según la simulación, impone un piso de 0.07 a \SI{0.31}{V} y una zona
+de $\approx\SI{0.5}{mm}$ donde el signo no es confiable.
+\item \emph{Linealidad.} La curva hereda las irregularidades del sensor y del posicionamiento
+manual del núcleo. No se calculó un error de linealidad experimental porque no se registró una
+tabla punto a punto.
+\item \emph{Desviaciones de cero.} Las desviaciones de cero de los TL084 no se incluyeron en la
+simulación. Pueden desplazar $v_r$ unas décimas de voltio cuando no hay señal y podrían contribuir a
+la dispersión de las lecturas (2.6 a \SI{2.7}{V}).
+\item \emph{Tiempo de respuesta.} El filtro de magnitud limita el ancho de banda: la salida tarda
+$\approx\SettlePos{}$~ms en estabilizarse. Es adecuado para posicionamiento lento, no para
+vibraciones.
+\end{itemize}
+
+\subsection{Lecciones del montaje}
+En el montaje en una sola protoboard se midieron $\pm\SI{6}{V}$ en todos los integrados, pero
+$v_r$ y $V_o$ quedaron en cero, y la causa no se identificó. Las simulaciones de fallas
+(Tabla~\ref{tab:fallas}) muestran que un error en los comparadores, en U3 o en M1 no anula $v_r$:
+eso solo ocurre con una falla en el camino de la señal, desde las entradas A y B hasta el
+rectificador. El montaje en
+dos protoboards, con las etapas separadas y puntos de medida fijos, funcionó sin repetir el
+problema. Para trabajos futuros conviene
+verificar la continuidad de los rieles antes de energizar, porque en muchas protoboards los rieles
+están partidos a la mitad.
+
+%=====================================================================
+\section{Conclusiones}
+\begin{enumerate}
+\item Se diseñó, simuló y construyó un acondicionador sensible a la fase para el LVDT fabricado.
+El circuito entrega una tensión continua con signo de $\approx\pm\SI{2.5}{V}$ para
+$\pm\SI{10}{mm}$, con dos TL084, un 4070B y un 2N7000 alimentados con $\pm\SI{6}{V}$.
+\item El trimmer quedó en \SI{\LabRVone}{k\ohm}, a un \LabRfDiff{}\,\% de la ganancia calculada a
+partir del barrido del sensor. El diseño basado en los datos medidos del caso de estudio~3
+predijo correctamente el ajuste necesario.
+\item Los valores medidos (2.6--\SI{2.7}{V} en $\approx+\SI{10.5}{mm}$, $-2.3$ a
+$-\SI{2.5}{V}$ en $\approx-\SI{10.5}{mm}$, pendiente de 0.2 a \SI{0.3}{V/mm}) coinciden con la
+simulación en LTspice (\SimVoPos{} y \SimVoNeg{}~V en $\pm\SI{10}{mm}$, pendiente media de
+\SimSlope{}~V/mm).
+\item La menor magnitud del lado negativo se debe a la asimetría de los secundarios (S2 tiene un
+\SI{8}{\percent} menos de alambre), no al acondicionador. El cruce por cero en
+$\approx-\SI{1.5}{mm}$ coincide con el nulo medido en el caso de estudio~3 y es compatible con esa
+asimetría.
+\item Los tres cambios respecto al artículo (MOSFET, filtro RC con buffer de signo e histéresis
+pequeña) fueron necesarios: la simulación mostró que sin ellos el signo falla cerca del nulo o el
+lado negativo tiene errores de varios por ciento.
+\end{enumerate}
+
+\subsection*{Trabajo futuro}
+Registrar una tabla punto a punto de $V_o$ contra $x$ con un posicionador graduado, para calcular la
+no linealidad y la sensibilidad experimentales. Medir el residuo de nulo con mayor sensibilidad
+vertical. Definir el cero en el nulo real y repetir la calibración. Probar un núcleo de mayor
+permeabilidad.
+
+%=====================================================================
+\section*{Aportes de los integrantes}
+Ambos integrantes armaron juntos el circuito y realizaron juntos las pruebas y las mediciones en el
+laboratorio. Además, \textbf{J. A. Muñoz Ariza} elaboró el documento.
+
+\section*{Declaración de uso de inteligencia artificial}
+Se usó Claude (Anthropic), mediante Claude Code, para el diseño y la simulación del circuito, y
+para la generación de los esquemas y las gráficas. Los datos experimentales son mediciones del grupo en el laboratorio. Todas las cifras
+del documento se generan a partir de los archivos de datos y de los resultados de la simulación.
+
+\begin{thebibliography}{9}
+\bibitem{rerkratn} A.~Rerkratn, A.~Luangpol, W.~Petchmaneelumka y V.~Riewruja, ``Position signal
+detector for linear variable differential transformer,'' \emph{Energy Rep.}, vol.~6, pp.~603--607,
+2020.
+\bibitem{doebelin} E.~O. Doebelin, \emph{Measurement Systems: Application and Design}, 5th~ed.
+New York, NY, USA: McGraw-Hill, 2004, ch.~4.
+\bibitem{caso2} J.~A. Muñoz Ariza y S.~Morales Melchor, ``Diseño experimental para la simulación
+numérica y la verificación en laboratorio de la estimación de los parámetros del bobinado de un
+LVDT,'' Informe técnico, segundo caso de estudio, Circuitos Electrónicos, nov.~2026.
+\bibitem{caso3} J.~A. Muñoz Ariza y S.~Morales Melchor, ``Fabricación de un LVDT y verificación
+experimental de su modelo circuital,'' Informe técnico, tercer caso de estudio, Circuitos
+Electrónicos, nov.~2026.
+\bibitem{ad598} Analog Devices, \emph{AD598: LVDT Signal Conditioner}, hoja de datos.
+\bibitem{ltspice} Analog Devices, \emph{LTspice}, simulador de circuitos. [En línea]. Disponible:
+\url{https://www.analog.com/ltspice}
+\bibitem{tl084} Texas Instruments, \emph{TL08xx JFET-Input Operational Amplifiers}, hoja de datos.
+\bibitem{cd4070} Texas Instruments, \emph{CD4070B CMOS Quad Exclusive-OR Gate}, hoja de datos.
+\bibitem{2n7000} onsemi, \emph{2N7000, 2N7002, NDS7002A: N-Channel Enhancement Mode Field Effect
+Transistor}, hoja de datos.
+\end{thebibliography}
+
+\end{document}
