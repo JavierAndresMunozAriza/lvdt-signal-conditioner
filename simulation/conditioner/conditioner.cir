@@ -1,0 +1,71 @@
+* LVDT signal conditioner (Rerkratn et al. 2020 topology, adapted)
+.lib ADTL084.lib
+.model 1N4148 D(Is=2.52n Rs=.568 N=1.752 Cjo=4p M=.4 tt=20n Iave=200m Vpk=75)
+.model 2N7000 VDMOS(Rg=3 Vto=1.6 Rd=0 Rs=.75 Rb=.14 Kp=.17 mtriode=1.25 Cgdmax=80p Cgdmin=12p Cgs=50p Cjo=50p Is=.04p Vds=60 Ron=1.8 Qg=1.5n)
+.param aAC=table({idx},0,0.268,1,0.26,2,0.248,3,0.242,4,0.2425,5,0.224,6,0.174,7,0.165,8,0.14,9,0.126,10,0.115)
+.param aBC=table({idx},0,0.11,1,0.124,2,0.136,3,0.164,4,0.174,5,0.2,6,0.24,7,0.239,8,0.245,9,0.254,10,0.261)
+.param scale=table({case},0,1.0,1,2.0,2,0.6)
+.param Rf=table({case},0,127458,1,63729,2,212431)
+.param q=0.005
+VCC vcc 0 6
+VEE vee 0 -6
+* sensor secondaries, C = circuit ground; series R and L of each winding
+BAC sa 0 V={scale}*({aAC}*sin(2*pi*10000*time)+{q}*cos(2*pi*10000*time))
+BBC sb 0 V={scale}*{aBC}*sin(2*pi*10000*time)
+RSA sa sa1 1.7
+LSA sa1 a 0.45m
+RSB sb sb1 1.6
+LSB sb1 b 0.45m
+* U1: difference amplifier, vd = 3.9 (A - B)
+R1 b n1 10k
+R2 n1 vd 39k
+R3 a p1 10k
+R4 p1 0 39k
+XU1 p1 n1 vcc vee vd ADTL084
+* U2: inverting summer, vs = -(A + B)  (phase reference)
+R5 a n2 10k
+R6 b n2 10k
+R7 n2 vs 10k
+XU2 0 n2 vcc vee vs ADTL084
+* U3, U4: comparators with small hysteresis
+R10 vd p3 10k
+R11 p3 c1 10Meg
+XU3 p3 0 vcc vee c1 ADTL084
+R12 0 p4 10k
+R13 p4 c2 10Meg
+XU4 p4 vs vcc vee c2 ADTL084
+* XOR gate CD4070 powered from +-6 V (behavioural)
+BX xo0 0 V=if(V(c1)*V(c2)<0,6,-6)
+RXO xo0 xo 200
+* XOR output filtered (removes the short pulses at the zero crossings), then base drive
+RX1 xo xf 10k
+CX1 xf 0 100n
+* second CD4070 gate as buffer (other input tied to -6 V): switching threshold at 0 V
+BX2 xg0 0 V=if(V(xf)>0,6,-6)
+RXG xg0 xg 200
+RG xg gq 1k
+M1 np gq 0 0 2N7000
+* U5, U6: precision full-wave rectifier with averaging filter, vr = (Rf/20k)|vd|
+R15 vd n5 10k
+R16 n5 va 10k
+D4 va o5 1N4148
+D5 o5 n5 1N4148
+XU5 0 n5 vcc vee o5 ADTL084
+R17 vd n6 20k
+R18 va n6 10k
+RF n6 vr {Rf}
+CF n6 vr 100n
+XU6 0 n6 vcc vee vr ADTL084
+* U7: unity-gain amplifier, +1 with M1 off and -1 with M1 on
+R19 vr np 10k
+R20 vr n7 10k
+R21 n7 out 10k
+XU7 np n7 vcc vee out ADTL084
+.save V(out)
+.tran 0 200m 150m 0.5u
+.meas TRAN vavg AVG V(out) FROM 190m TO 200m
+.meas TRAN vrip PP V(out) FROM 190m TO 200m
+.step param idx list 0 1 2 3 4 5 6 7 8 9 10
+.step param case list 0 1 2
+.options plotwinsize=0 numdgt=7
+.end
