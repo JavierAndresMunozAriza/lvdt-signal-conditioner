@@ -21,8 +21,22 @@ OUT.mkdir(parents=True, exist_ok=True)
 schemdraw.config(fontsize=12, font="DejaVu Sans", lw=1.2, inches_per_unit=0.45)
 NET, PIN, TST = "#1f5fa8", "#b3261e", "#1d6b4a"
 # REPORT=1: sheets without breadboard holes (for the final report); colors kept
+# README=1: same as REPORT, plus English labels, white background and English file names
 import os
-REPORT = os.environ.get("REPORT") == "1"
+EN = os.environ.get("README") == "1"
+REPORT = os.environ.get("REPORT") == "1" or EN
+EN_LABELS = {"SIGNO": "SIGN", "G, a M1": "G, to M1", "G, de RG": "G, from RG"}
+EN_FILES = {"armado_1_entrada": "schematic_1_input", "armado_2_fase": "schematic_2_phase",
+            "armado_3_rectificador": "schematic_3_rectifier", "armado_4_salida": "schematic_4_output",
+            "armado_5_alimentacion": "schematic_5_power"}
+
+
+def lang(s):
+    return EN_LABELS.get(s, s) if EN else s
+
+
+def fname(name):
+    return EN_FILES[name] if EN else name
 
 SEG, TERM = [], []      # (sheet, p, q) wires; (sheet, terminal name, point)
 SHEET = [0]
@@ -64,7 +78,7 @@ def net(name, p, text=None, loc="right", color=NET):
     """Named net: same name on any sheet is the same node."""
     text = text or name
     if REPORT:
-        text = strip_holes(text)
+        text = lang(strip_holes(text))
     D[0].add(elm.Dot(open=True).at(P(p)).color(color).label(text, loc=loc, color=color, fontsize=12))
     term(f"NET.{name}", p)
 
@@ -79,7 +93,7 @@ def strip_holes(s):
 
 def txt(p, s, color="black", size=10.5, halign="center"):
     if REPORT:
-        s = strip_holes(s)
+        s = lang(strip_holes(s))
     D[0].add(elm.Label().at(P(p)).label(s, fontsize=size, color=color, halign=halign))
 
 
@@ -112,7 +126,7 @@ def sheet(n, name, draw):
     with schemdraw.Drawing(show=False) as d:
         D[0] = d
         draw()
-        d.save(str(OUT / f"{name}.png"), dpi=260)
+        d.save(str(OUT / f"{fname(name)}.png"), transparent=not EN, dpi=260)
 
 
 def s1():
@@ -225,7 +239,7 @@ def s4():
 def power():
     fig, ax = plt.subplots(figsize=(12, 6.4))
     yP, yG, yN = 9, 5, 1
-    for y, c, t in ((yP, PIN, "+6 V"), (yG, "black", "tierra = C del sensor = COM de la fuente"), (yN, NET, "−6 V")):
+    for y, c, t in ((yP, PIN, "+6 V"), (yG, "black", "ground = sensor C = supply COM" if EN else "tierra = C del sensor = COM de la fuente"), (yN, NET, "−6 V")):
         ax.plot([0, 31], [y, y], color=c, lw=2.2); ax.text(31.3, y, t.replace(" = COM", "\n= COM"), va="center", color=c, fontsize=11)
 
     def cap(x, y0, y1, name, pol=False):
@@ -247,11 +261,16 @@ def power():
         ax.text(x + .25, yG + 1.8, f"pin {pp}", color=PIN, fontsize=11); ax.text(x + .25, yG - 2.1, f"pin {pn}", color=NET, fontsize=11)
         ax.plot([x, x], [yP, yN], "o", ms=6, color="k", ls="none")
         cap(x + 3.2, yP, yG, f"C{2*k+1}\n100 nF"); cap(x + 3.2, yG, yN, f"C{2*k+2}\n100 nF")
-    ax.text(0, 0.2, "Los integrados no tienen pin de tierra: en el tramo punteado la tierra pasa por debajo, sin conectarse a ellos.", fontsize=10.5)
-    ax.text(0, -0.5, "Pines sin usar:   U2 pin 12 a tierra y U2 pin 13 unido a U2 pin 14.   U3 pines 8, 9, 12 y 13 a −6 V; "
-            "U3 pines 10 y 11 sin conectar.", fontsize=10.5)
+    if EN:
+        ax.text(0, 0.2, "The ICs have no ground pin: along the dotted stretch the ground rail passes under them without connecting.", fontsize=10.5)
+        ax.text(0, -0.5, "Unused pins:   U2 pin 12 to ground, U2 pin 13 tied to U2 pin 14.   U3 pins 8, 9, 12 and 13 to −6 V; "
+                "U3 pins 10 and 11 left open.", fontsize=10.5)
+    else:
+        ax.text(0, 0.2, "Los integrados no tienen pin de tierra: en el tramo punteado la tierra pasa por debajo, sin conectarse a ellos.", fontsize=10.5)
+        ax.text(0, -0.5, "Pines sin usar:   U2 pin 12 a tierra y U2 pin 13 unido a U2 pin 14.   U3 pines 8, 9, 12 y 13 a −6 V; "
+                "U3 pines 10 y 11 sin conectar.", fontsize=10.5)
     ax.set_xlim(-.5, 38); ax.set_ylim(-1, 10); ax.axis("off")
-    fig.savefig(OUT / "armado_5_alimentacion.png", dpi=220, bbox_inches="tight"); plt.close(fig)
+    fig.savefig(OUT / f"{fname('armado_5_alimentacion')}.png", dpi=220, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
 
 def check():
