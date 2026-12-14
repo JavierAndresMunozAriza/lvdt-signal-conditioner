@@ -1,0 +1,6 @@
+magnitud,x_mm,valor_min,valor_max,unidad,nota
+RV1 ajustado,,80.02,80.02,kohm,valor del trimmer al terminar la calibracion
+Vo maximo positivo,10.5,2.6,2.7,V,casi siempre 2.6 V; alguna vez 2.7 V
+Vo extremo negativo,-10.5,-2.5,-2.3,V,menor en magnitud por la asimetria de los secundarios
+cruce por cero de Vo,-1.5,0,0,V,posicion donde Vo cambia de signo
+pendiente de Vo,,0.2,0.3,V/mm,al acercar el nucleo al centro

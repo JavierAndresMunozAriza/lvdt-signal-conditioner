@@ -1,0 +1,286 @@
+LTspice 26.1.1 for Windows
+Circuit: C:\Users\Usuario\OneDrive\Documentos\Universidad\Circuitos Electronicos\Caso de estudio 2\lvdt-signal-conditioner\simulation\conditioner\conditioner.cir
+Start Time: Sun Dec 13 18:31:47 2026
+Options:plotwinsize=0 numdgt=7
+
+.step idx=0 case=0
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=1 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=2 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=3 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=4 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=5 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=6 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=7 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=8 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=9 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=10 case=0
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=0 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=1 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=2 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=3 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=4 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=5 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=6 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=7 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=8 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=9 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=10 case=1
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=0 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=1 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=2 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=3 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=4 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=5 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=6 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=7 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=8 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=9 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=10 case=2
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+Total elapsed time: 360.747 seconds.
+Total iterations: 1309179
+
+Files loaded:
+C:\Users\Usuario\OneDrive\Documentos\Universidad\Circuitos Electronicos\Caso de estudio 2\lvdt-signal-conditioner\simulation\conditioner\conditioner.cir
+C:\Users\Usuario\AppData\Local\LTspice\lib\sub\ADTL084.lib
+
+
+Measurement: vavg
+  step	AVG(V(out))	FROM	TO
+     1	2.49319056246	0.19	0.2
+     2	2.14554088555	0.19	0.2
+     3	1.76638912636	0.19	0.2
+     4	1.22963446917	0.19	0.2
+     5	1.07981191643	0.19	0.2
+     6	0.381901467672	0.19	0.2
+     7	-1.04010380164	0.19	0.2
+     8	-1.16619188034	0.19	0.2
+     9	-1.6553045753	0.19	0.2
+    10	-2.01847784578	0.19	0.2
+    11	-2.30278849145	0.19	0.2
+    12	2.49642099226	0.19	0.2
+    13	2.14873012745	0.19	0.2
+    14	1.76953244299	0.19	0.2
+    15	1.23268542837	0.19	0.2
+    16	1.0828241333	0.19	0.2
+    17	0.384594305373	0.19	0.2
+    18	-1.04310358814	0.19	0.2
+    19	-1.16922652079	0.19	0.2
+    20	-1.65843366888	0.19	0.2
+    21	-2.02165410207	0.19	0.2
+    22	-2.3059945949	0.19	0.2
+    23	2.48882605344	0.19	0.2
+    24	2.14126988921	0.19	0.2
+    25	1.76223906018	0.19	0.2
+    26	1.22569140216	0.19	0.2
+    27	1.07593835116	0.19	0.2
+    28	0.378517570783	0.19	0.2
+    29	-1.03625018699	0.19	0.2
+    30	-1.16227850263	0.19	0.2
+    31	-1.65119340844	0.19	0.2
+    32	-2.0142443193	0.19	0.2
+    33	-2.29846982721	0.19	0.2
+
+Measurement: vrip
+  step	PP(V(out))	FROM	TO
+     1	0.00216984751728	0.19	0.2
+     2	0.00187433458174	0.19	0.2
+     3	0.00155236845563	0.19	0.2
+     4	0.00109608412746	0.19	0.2
+     5	0.000968552727809	0.19	0.2
+     6	0.000371883681411	0.19	0.2
+     7	0.000934917591358	0.19	0.2
+     8	0.00104227407826	0.19	0.2
+     9	0.00145817983489	0.19	0.2
+    10	0.00176661167782	0.19	0.2
+    11	0.00200766278357	0.19	0.2
+    12	0.00428791220308	0.19	0.2
+    13	0.00369876102813	0.19	0.2
+    14	0.00305687070908	0.19	0.2
+    15	0.00214560863894	0.19	0.2
+    16	0.00189107241211	0.19	0.2
+    17	0.000703595773843	0.19	0.2
+    18	0.00182397410715	0.19	0.2
+    19	0.00203847758171	0.19	0.2
+    20	0.00286860819773	0.19	0.2
+    21	0.00348372272214	0.19	0.2
+    22	0.00396515211569	0.19	0.2
+    23	0.00143590819022	0.19	0.2
+    24	0.0012415927426	0.19	0.2
+    25	0.0010294363656	0.19	0.2
+    26	0.000728731162064	0.19	0.2
+    27	0.000644533889677	0.19	0.2
+    28	0.000250444926773	0.19	0.2
+    29	0.000621849305005	0.19	0.2
+    30	0.000692692215533	0.19	0.2
+    31	0.00096660044967	0.19	0.2
+    32	0.00116957115632	0.19	0.2
+    33	0.00132824839489	0.19	0.2

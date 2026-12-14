@@ -1,0 +1,166 @@
+LTspice 26.1.1 for Windows
+Circuit: C:\Users\Usuario\OneDrive\Documentos\Universidad\Circuitos Electronicos\Caso de estudio 2\lvdt-signal-conditioner\simulation\conditioner\nulo.cir
+Start Time: Sun Dec 13 18:40:50 2026
+Options:plotwinsize=0 numdgt=7
+
+.step idx=0 q=0.005
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=1 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=2 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=3 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=4 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=5 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=6 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=7 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=8 q=0.005
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=0 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=1 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=2 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=3 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=4 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=5 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=6 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=7 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+
+.step idx=8 q=0.02
+Direct Newton iteration failed to find operating point.
+Starting Gmin stepping
+Gmin stepping succeeded in finding the operating point.
+
+Total elapsed time: 187.465 seconds.
+Total iterations: 1370865
+
+Files loaded:
+C:\Users\Usuario\OneDrive\Documentos\Universidad\Circuitos Electronicos\Caso de estudio 2\lvdt-signal-conditioner\simulation\conditioner\nulo.cir
+C:\Users\Usuario\AppData\Local\LTspice\lib\sub\ADTL084.lib
+
+
+Measurement: vavg
+  step	AVG(V(out))	FROM	TO
+     1	-0.282177040752	0.19	0.2
+     2	-0.154119934397	0.19	0.2
+     3	0.10012262034	0.19	0.2
+     4	0.0789442984372	0.19	0.2
+     5	0.0742633099079	0.19	0.2
+     6	0.0789175440546	0.19	0.2
+     7	0.100069290103	0.19	0.2
+     8	0.154105809924	0.19	0.2
+     9	0.282205510573	0.19	0.2
+    10	-0.414366531795	0.19	0.2
+    11	-0.339459221495	0.19	0.2
+    12	0.318150738283	0.19	0.2
+    13	0.311883180993	0.19	0.2
+    14	0.310673477127	0.19	0.2
+    15	0.31187605645	0.19	0.2
+    16	0.318132934454	0.19	0.2
+    17	0.339549680226	0.19	0.2
+    18	0.414463022608	0.19	0.2
+
+Measurement: vrip
+  step	PP(V(out))	FROM	TO
+     1	0.000285999961032	0.19	0.2
+     2	0.000174175641154	0.19	0.2
+     3	0.000126071167588	0.19	0.2
+     4	0.000106866415984	0.19	0.2
+     5	0.000102584774814	0.19	0.2
+     6	0.000106840327279	0.19	0.2
+     7	0.000126024222095	0.19	0.2
+     8	0.000174146509663	0.19	0.2
+     9	0.000285869566733	0.19	0.2
+    10	0.000399941525585	0.19	0.2
+    11	0.000335443132495	0.19	0.2
+    12	0.000316986305224	0.19	0.2
+    13	0.000311593654479	0.19	0.2
+    14	0.000310500445957	0.19	0.2
+    15	0.000311543969271	0.19	0.2
+    16	0.000316956102359	0.19	0.2
+    17	0.000335448935602	0.19	0.2
+    18	0.000399941419808	0.19	0.2
